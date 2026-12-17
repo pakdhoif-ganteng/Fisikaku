@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4B2A8A">
+<title>FisikaKU</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Poppins,sans-serif;color:#1C2150;background:#fbf9ff}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;min-height:44px;border-radius:99px;padding:8px 20px;border:1px solid #ddd}
+button,.btn{background:#4B2A8A;color:#fff;border:0;cursor:pointer;font-weight:600}
+.btn{display:inline-block;padding:10px 24px;border-radius:99px;margin-top:12px}
+.bar{background:#4B2A8A;color:#fff;text-align:center;padding:8px;font-size:13px}
+header,nav,main{max-width:1100px;margin:auto;padding:12px 16px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1,h2{line-height:1.3}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:10px 12px;white-space:nowrap;min-height:44px}
+nav a.on{font-weight:700;border-bottom:3px solid #4B2A8A}
+.hero{background:linear-gradient(100deg,#eadfff,#DDF1FB);border-radius:18px;padding:32px 24px}
+.tulis{font-family:Kalam,cursive;color:#c02a68;font-size:20px}
+.ikon{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;margin:24px 0;text-align:center;font-size:13px}
+.ikon i{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 6px;border-radius:50%;background:#e9e0ff;font-style:normal;font-size:26px}
+.ikon a:nth-child(2n) i{background:#BDEBDD}
+.ikon a:nth-child(3n) i{background:#ffdbe6}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kartu{background:#BDEBDD;border-radius:16px;padding:20px}
+.kartu+.kartu{background:#DDF1FB}
+footer{background:#1C2150;color:#fff;padding:24px 16px;margin-top:32px;text-align:center}
+form{max-width:340px;margin:12vh auto;display:grid;gap:12px;padding:16px;text-align:center}
+.err{color:#b00020}
+@media(max-width:700px){
+ .ikon{grid-template-columns:repeat(4,1fr)}
+ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 10px #0001;padding:4px 8px;z-index:2}
+ footer{padding-bottom:90px}
+ .kartu{padding:14px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+const MENU=[['beranda','Beranda','🏠','guru murid ortu'],['video','Video','▶️','guru murid',2],['dokumen','Dokumen','📄','guru murid',2],['tes','Tes','📝','guru murid',3],['absensi','Absensi','📍','guru murid ortu',4],['rapor','Rapor','📊','guru murid ortu',5],['murid','Murid','👥','guru',2],['jadwal','Jadwal','📅','guru',4],['konstanta','Konstanta','∑','guru murid'],['tagihan','Tagihan','🧾','guru ortu',6],['pengaturan','Pengaturan','⚙️','guru',6]];
+const K=[['Gravitasi (G)','6,674×10⁻¹¹ N·m²/kg²'],['Percepatan gravitasi (g)','9,81 m/s²'],['Coulomb (k)','8,99×10⁹ N·m²/C²'],['Cahaya (c)','3,00×10⁸ m/s'],['Planck (h)','6,626×10⁻³⁴ J·s'],['Muatan elektron (e)','1,602×10⁻¹⁹ C']];
+const $=document.getElementById('app'),S=sessionStorage;
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const baca=k=>{try{return JSON.parse(S.getItem(k))}catch(e){return null}};
+let data=baca('data');
+
+async function api(action,payload){
+ const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,payload,token:S.getItem('token')}),signal:AbortSignal.timeout(45000)});
+ return r.json();
+}
+function keluar(){S.clear();data=null;location.hash='';render()}
+
+function render(){
+ if(!data){
+  $.innerHTML='<form id="f"><h1>FisikaKU</h1><p class="tulis">Belajar Fisika Tanpa Ribet!</p><input name="username" placeholder="Username" autocomplete="username" required><input name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="PIN 6 digit" required><button>Masuk</button><p class="err" role="alert"></p></form>';
+  document.getElementById('f').onsubmit=async e=>{
+   e.preventDefault();
+   const f=e.target,b=f.querySelector('button'),err=f.querySelector('.err');
+   b.disabled=true;b.textContent='Memeriksa…';err.textContent='';
+   try{
+    const r=await api('login',Object.fromEntries(new FormData(f)));
+    if(!r.ok)throw Error(r.pesan);
+    S.setItem('token',r.token);S.setItem('data',JSON.stringify(data=r.data));render();
+   }catch(x){err.textContent=x.message;b.disabled=false;b.textContent='Masuk'}
+  };
+  return;
+ }
+ const menu=MENU.filter(m=>m[3].includes(data.peran));
+ const m=menu.find(m=>m[0]===location.hash.slice(1))||menu[0];
+ let isi;
+ if(m[0]==='beranda'){
+  const p=data.peran;
+  isi=`<section class="hero"><p class="tulis">Halo, ${esc(data.nama)}!</p><h1>Fisika Itu Seru!</h1><p>${p==='guru'?data.muridAktif+' murid aktif':p==='ortu'?'Pantau perkembangan belajar anak Anda.':'Satu bab hari ini, lebih paham besok.'}</p><a class="btn" href="#${p==='murid'?'video':'rapor'}">${p==='murid'?'Lanjut Belajar':'Lihat Rapor'}</a></section>
+  <div class="ikon">${menu.slice(1,9).map(x=>`<a href="#${x[0]}"><i>${x[2]}</i>${x[1]}</a>`).join('')}</div>
+  <div class="duo"><div class="kartu"><h2>Jadwal hari ini</h2><p>${esc(data.jadwal.join(', ')||'Tidak ada jadwal')}</p></div><div class="kartu">${data.belumLunas===null?'<h2>Tes</h2><p>Tersedia di tahap 3</p>':`<h2>Tagihan</h2><p>${data.belumLunas} belum lunas</p>`}</div></div>`;
+ }else if(m[0]==='konstanta'){
+  isi='<h2>Konstanta Fisika</h2>'+K.map(k=>`<p style="padding:12px 0;border-bottom:1px solid #eee">${k[0]}<br><b>${k[1]}</b></p>`).join('');
+ }else isi=`<section class="hero"><h2>${m[2]} ${m[1]}</h2><p>Modul ini dibangun pada tahap ${m[4]}.</p></section>`;
+ const info=data.pengumuman[0];
+ $.innerHTML=`<div class="bar">📢 ${esc(info?info.Judul:'Selamat datang di FisikaKU')}</div><header><b>FisikaKU</b><button id="out">Keluar</button></header><nav>${menu.map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}">${x[1]}</a>`).join('')}</nav><main>${isi}</main><footer>FisikaKU · Bimbel Fisika</footer>`;
+ document.getElementById('out').onclick=keluar;
+ document.querySelector('nav .on').scrollIntoView({block:'nearest',inline:'nearest'});
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+render();
+// Tampil dari cache dulu, segarkan di latar.
+if(data)api('boot').then(r=>{
+ if(r.ok){S.setItem('data',JSON.stringify(data=r.data));render()}else if(r.keluar)keluar();
+}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
