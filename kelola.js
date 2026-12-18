@@ -1,5 +1,5 @@
-const F={_tes:['Tes',['Judul','Bab','DurasiMenit','KKM','BatasPercobaan','Aktif']],soal:['Soal',['TesID','Teks','Opsi','Kunci','Bobot']],video:['Video',['Jenjang','Bab','Episode','Judul','URL']],dokumen:['Dokumen',['Bab','Jenis','Judul','FileID']],murid:['Murid',['Nama','Username','Sekolah','Kelas','Paket','WAMurid','WAOrtu','EmailOrtu']],jadwal:['Jadwal',['MuridID','Hari','Jam','LokasiID']],lokasi:['Lokasi',['Nama','Latitude','Longitude','RadiusMeter']],pengaturan:['Pengumuman',['Judul','Isi']],absensi:['Absensi',['MuridID','Tanggal','Status','Jurnal']],rapor:['Catatan_Rapor',['MuridID','Periode','Catatan']],tagihan:['Tagihan',['MuridID','Jenis','Periode','Jumlah','JatuhTempo','Status']]};
-const ID={Lokasi:'LokasiID',Tes:'TesID',Soal:'SoalID',Video:'VideoID',Dokumen:'DokumenID',Murid:'MuridID',Jadwal:'JadwalID',Pengumuman:'Tanggal',Absensi:'AbsenID',Catatan_Rapor:'CatatanID',Tagihan:'TagihanID'};
+const F={konstanta:['Konstanta',['Nama','Nilai','Satuan']],_tes:['Tes',['Judul','Bab','DurasiMenit','KKM','BatasPercobaan','Aktif']],soal:['Soal',['TesID','Teks','Opsi','Kunci','Bobot']],video:['Video',['Jenjang','Bab','Episode','Judul','URL']],dokumen:['Dokumen',['Bab','Jenis','Judul','FileID']],murid:['Murid',['Nama','Username','Sekolah','Kelas','Paket','WAMurid','WAOrtu','EmailOrtu']],jadwal:['Jadwal',['MuridID','Hari','Jam','LokasiID']],lokasi:['Lokasi',['Nama','Latitude','Longitude','RadiusMeter']],pengaturan:['Pengumuman',['Judul','Isi']],absensi:['Absensi',['MuridID','Tanggal','Status','Jurnal']],rapor:['Catatan_Rapor',['MuridID','Periode','Catatan']],tagihan:['Tagihan',['MuridID','Jenis','Periode','Jumlah','JatuhTempo','Status']]};
+const ID={Konstanta:'KonstantaID',Lokasi:'LokasiID',Tes:'TesID',Soal:'SoalID',Video:'VideoID',Dokumen:'DokumenID',Murid:'MuridID',Jadwal:'JadwalID',Pengumuman:'Tanggal',Absensi:'AbsenID',Catatan_Rapor:'CatatanID',Tagihan:'TagihanID'};
 const LABEL={LokasiID:'Lokasi les',RadiusMeter:'Radius (meter, bawaan 100)',TesID:'Tes',Teks:'Pertanyaan',Opsi:'Opsi (satu per baris)',DurasiMenit:'Durasi (menit)',BatasPercobaan:'Batas percobaan',URL:'Link YouTube',FileID:'Link Google Drive',MuridID:'Murid',Paket:'Paket (jumlah sesi)',JatuhTempo:'Jatuh tempo',Jumlah:'Jumlah (Rp)',Jenis:'Jenis (mis. Bulanan)'};
 let C={},pesan='';
 addEventListener('hashchange',()=>pesan='');
@@ -27,7 +27,7 @@ async function halaman(id,el){
   const hariIni=new Date().toLocaleDateString('sv');
   const status=r=>r.Status!=='Lunas'&&r.JatuhTempo<hariIni?'Terlambat':r.Status;
   const judul=r=>({Jadwal:`${nama(r)} · ${r.Hari} ${r.Jam}`,Absensi:`${r.Tanggal} · ${r.Status} ${nama(r)}`,Catatan_Rapor:`${r.Periode} ${nama(r)}`,Tagihan:`${r.Periode} · ${rp(r.Jumlah)} ${nama(r)}`})[sheet]||r.Nama||r.Judul||r.Teks;
-  const info=r=>({Lokasi:[r.Latitude+', '+r.Longitude,'radius '+r.RadiusMeter+' m'],Tes:[r.Bab,r.DurasiMenit+' menit','KKM '+r.KKM,'Aktif: '+r.Aktif],Soal:[(C.Tes||[]).find(t=>t.TesID===r.TesID)?.Judul,'Kunci '+r.Kunci],Video:[r.Jenjang,r.Bab,'Ep. '+r.Episode],Dokumen:[r.Bab,r.Jenis],Murid:[r.Sekolah,r.Kelas],Pengumuman:[r.Isi],Jadwal:[(C.Lokasi||[]).find(l=>l.LokasiID===r.LokasiID)?.Nama],Absensi:[r.Jurnal],Catatan_Rapor:[r.Catatan],Tagihan:[r.Jenis,status(r),'jatuh tempo '+r.JatuhTempo]})[sheet].filter(Boolean).join(' · ');
+  const info=r=>({Konstanta:[r.Nilai+' '+(r.Satuan||'')],Lokasi:[r.Latitude+', '+r.Longitude,'radius '+r.RadiusMeter+' m'],Tes:[r.Bab,r.DurasiMenit+' menit','KKM '+r.KKM,'Aktif: '+r.Aktif],Soal:[(C.Tes||[]).find(t=>t.TesID===r.TesID)?.Judul,'Kunci '+r.Kunci],Video:[r.Jenjang,r.Bab,'Ep. '+r.Episode],Dokumen:[r.Bab,r.Jenis],Murid:[r.Sekolah,r.Kelas],Pengumuman:[r.Isi],Jadwal:[(C.Lokasi||[]).find(l=>l.LokasiID===r.LokasiID)?.Nama],Absensi:[r.Jurnal],Catatan_Rapor:[r.Catatan],Tagihan:[r.Jenis,status(r),'jatuh tempo '+r.JatuhTempo]})[sheet].filter(Boolean).join(' · ');
   const rows=[...C[sheet]].sort((a,b)=>(info(a)+judul(a)).localeCompare(info(b)+judul(b),'id',{numeric:true}));
   if(['Absensi','Catatan_Rapor','Tagihan'].includes(sheet))rows.sort((a,b)=>String(b.Tanggal||b.Periode).localeCompare(a.Tanggal||a.Periode));
   const pilih=(k,o)=>`<select name="${k}" required style="min-height:44px"><option value="">Pilih ${LABEL[k]||k}</option>${o.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</select>`;
@@ -42,7 +42,7 @@ async function halaman(id,el){
    if(k==='Hari')return pilih(k,daftar('Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu'));
    if(k==='Status')return pilih(k,daftar(sheet==='Tagihan'?'Belum Bayar,Lunas':'Hadir,Izin,Sakit,Alpha'));
    const tipe={Jam:'time',Tanggal:'date',JatuhTempo:'date',Periode:'month',Jumlah:'number'}[k]||'text';
-   const wajib=!['Jenjang','Bab','Episode','Sekolah','Kelas','Paket','WAMurid','WAOrtu','EmailOrtu','Isi','Jurnal','RadiusMeter'].includes(k)&&!(sheet==='Dokumen'&&k==='Jenis');
+   const wajib=!['Jenjang','Bab','Episode','Sekolah','Kelas','Paket','WAMurid','WAOrtu','EmailOrtu','Isi','Jurnal','RadiusMeter','Satuan'].includes(k)&&!(sheet==='Dokumen'&&k==='Jenis');
    return `<label><small>${LABEL[k]||k}</small><br><input name="${k}" type="${tipe}" style="width:100%" ${wajib?'required':''}></label>`;
   };
   const rekap=id!=='rapor'?'':[...new Set(C.Absensi.map(a=>a.MuridID))].map(m=>`<p><b>${esc(nama({MuridID:m})||'Kehadiran')}</b>: ${['Hadir','Izin','Sakit','Alpha'].map(s=>s+' '+C.Absensi.filter(a=>a.MuridID===m&&a.Status===s).length).join(' · ')}</p>`).join('');
@@ -64,6 +64,7 @@ async function halaman(id,el){
    catch(e){p.textContent=e.message;cek.disabled=false}
   };
   const f=el.querySelector('form');if(!f)return;
+  if(sheet==='Lokasi')f.Latitude.oninput=()=>{const m=f.Latitude.value.match(/(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)/);if(m){f.Latitude.value=m[1];f.Longitude.value=m[2]}};
   const gps=el.querySelector('#gps');
   if(gps)gps.onclick=async()=>{try{const g=(await posisi()).coords;f.Latitude.value=g.latitude.toFixed(6);f.Longitude.value=g.longitude.toFixed(6)}catch(e){f.querySelector('.err').textContent=e.message}};
   const kirim=async(a,p)=>{
