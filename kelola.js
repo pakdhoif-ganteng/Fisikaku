@@ -1,16 +1,18 @@
-const F={video:['Video',['Jenjang','Bab','Episode','Judul','URL']],dokumen:['Dokumen',['Bab','Jenis','Judul','FileID']],murid:['Murid',['Nama','Username','Sekolah','Kelas','Paket','WAMurid','WAOrtu','EmailOrtu']],jadwal:['Jadwal',['MuridID','Hari','Jam']],pengaturan:['Pengumuman',['Judul','Isi']],absensi:['Absensi',['MuridID','Tanggal','Status','Jurnal']],rapor:['Catatan_Rapor',['MuridID','Periode','Catatan']],tagihan:['Tagihan',['MuridID','Jenis','Periode','Jumlah','JatuhTempo','Status']]};
-const ID={Video:'VideoID',Dokumen:'DokumenID',Murid:'MuridID',Jadwal:'JadwalID',Pengumuman:'Tanggal',Absensi:'AbsenID',Catatan_Rapor:'CatatanID',Tagihan:'TagihanID'};
-const LABEL={URL:'Link YouTube',FileID:'Link Google Drive',MuridID:'Murid',Paket:'Paket (jumlah sesi)',JatuhTempo:'Jatuh tempo',Jumlah:'Jumlah (Rp)',Jenis:'Jenis (mis. Bulanan)'};
+const F={_tes:['Tes',['Judul','Bab','DurasiMenit','KKM','BatasPercobaan','Aktif']],soal:['Soal',['TesID','Teks','Opsi','Kunci','Bobot']],video:['Video',['Jenjang','Bab','Episode','Judul','URL']],dokumen:['Dokumen',['Bab','Jenis','Judul','FileID']],murid:['Murid',['Nama','Username','Sekolah','Kelas','Paket','WAMurid','WAOrtu','EmailOrtu']],jadwal:['Jadwal',['MuridID','Hari','Jam']],pengaturan:['Pengumuman',['Judul','Isi']],absensi:['Absensi',['MuridID','Tanggal','Status','Jurnal']],rapor:['Catatan_Rapor',['MuridID','Periode','Catatan']],tagihan:['Tagihan',['MuridID','Jenis','Periode','Jumlah','JatuhTempo','Status']]};
+const ID={Tes:'TesID',Soal:'SoalID',Video:'VideoID',Dokumen:'DokumenID',Murid:'MuridID',Jadwal:'JadwalID',Pengumuman:'Tanggal',Absensi:'AbsenID',Catatan_Rapor:'CatatanID',Tagihan:'TagihanID'};
+const LABEL={TesID:'Tes',Teks:'Pertanyaan',Opsi:'Opsi (satu per baris)',DurasiMenit:'Durasi (menit)',BatasPercobaan:'Batas percobaan',URL:'Link YouTube',FileID:'Link Google Drive',MuridID:'Murid',Paket:'Paket (jumlah sesi)',JatuhTempo:'Jatuh tempo',Jumlah:'Jumlah (Rp)',Jenis:'Jenis (mis. Bulanan)'};
 let C={},pesan='';
 addEventListener('hashchange',()=>pesan='');
 async function panggil(a,p){const r=await api(a,p);if(!r.ok){if(r.keluar)keluar();throw Error(r.pesan)}return r.data}
 async function halaman(id,el){
+ if(id==='tes'){if(data.peran==='murid')return ujian(el);el.innerHTML='<div></div><div style="margin-top:32px"></div>';halaman('_tes',el.children[0]);return halaman('soal',el.children[1])}
  if(!F[id])return;
  const t=sessionStorage.getItem('token');if(C.t!==t)C={t};
  const [sheet,kolom]=F[id],guru=data.peran==='guru';
  const perlu=[sheet];
  if(guru&&kolom.includes('MuridID'))perlu.push('Murid');
  if(id==='rapor')perlu.push('Absensi');
+ if(id==='soal')perlu.push('Tes');
  const muat=async()=>{
   const h=await Promise.all(perlu.map(s=>panggil('list',{sheet:s})));
   const baru=perlu.some((s,i)=>JSON.stringify(C[s])!==JSON.stringify(h[i]));
@@ -23,13 +25,17 @@ async function halaman(id,el){
   const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
   const hariIni=new Date().toLocaleDateString('sv');
   const status=r=>r.Status!=='Lunas'&&r.JatuhTempo<hariIni?'Terlambat':r.Status;
-  const judul=r=>({Jadwal:`${nama(r)} · ${r.Hari} ${r.Jam}`,Absensi:`${r.Tanggal} · ${r.Status} ${nama(r)}`,Catatan_Rapor:`${r.Periode} ${nama(r)}`,Tagihan:`${r.Periode} · ${rp(r.Jumlah)} ${nama(r)}`})[sheet]||r.Nama||r.Judul;
-  const info=r=>({Video:[r.Jenjang,r.Bab,'Ep. '+r.Episode],Dokumen:[r.Bab,r.Jenis],Murid:[r.Sekolah,r.Kelas],Pengumuman:[r.Isi],Jadwal:[],Absensi:[r.Jurnal],Catatan_Rapor:[r.Catatan],Tagihan:[r.Jenis,status(r),'jatuh tempo '+r.JatuhTempo]})[sheet].filter(Boolean).join(' · ');
+  const judul=r=>({Jadwal:`${nama(r)} · ${r.Hari} ${r.Jam}`,Absensi:`${r.Tanggal} · ${r.Status} ${nama(r)}`,Catatan_Rapor:`${r.Periode} ${nama(r)}`,Tagihan:`${r.Periode} · ${rp(r.Jumlah)} ${nama(r)}`})[sheet]||r.Nama||r.Judul||r.Teks;
+  const info=r=>({Tes:[r.Bab,r.DurasiMenit+' menit','KKM '+r.KKM,'Aktif: '+r.Aktif],Soal:[(C.Tes||[]).find(t=>t.TesID===r.TesID)?.Judul,'Kunci '+r.Kunci],Video:[r.Jenjang,r.Bab,'Ep. '+r.Episode],Dokumen:[r.Bab,r.Jenis],Murid:[r.Sekolah,r.Kelas],Pengumuman:[r.Isi],Jadwal:[],Absensi:[r.Jurnal],Catatan_Rapor:[r.Catatan],Tagihan:[r.Jenis,status(r),'jatuh tempo '+r.JatuhTempo]})[sheet].filter(Boolean).join(' · ');
   const rows=[...C[sheet]].sort((a,b)=>(info(a)+judul(a)).localeCompare(info(b)+judul(b),'id',{numeric:true}));
   if(['Absensi','Catatan_Rapor','Tagihan'].includes(sheet))rows.sort((a,b)=>String(b.Tanggal||b.Periode).localeCompare(a.Tanggal||a.Periode));
   const pilih=(k,o)=>`<select name="${k}" required style="min-height:44px"><option value="">Pilih ${LABEL[k]||k}</option>${o.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</select>`;
   const daftar=s=>s.split(',').map(x=>[x,x]);
   const isian=k=>{
+   if(k==='TesID')return pilih(k,C.Tes.map(x=>[x.TesID,x.Judul]));
+   if(k==='Aktif')return pilih(k,daftar('Ya,Tidak'));
+   if(k==='Kunci')return pilih(k,daftar('A,B,C,D,E'));
+   if(k==='Teks'||k==='Opsi')return `<label><small>${LABEL[k]}</small><br><textarea name="${k}" rows="4" required style="width:100%;font:inherit"></textarea></label>`;
    if(k==='MuridID')return pilih(k,[...(sheet==='Tagihan'?[['*','Semua murid aktif']]:[]),...C.Murid.map(m=>[m.MuridID,m.Nama])]);
    if(k==='Hari')return pilih(k,daftar('Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu'));
    if(k==='Status')return pilih(k,daftar(sheet==='Tagihan'?'Belum Bayar,Lunas':'Hadir,Izin,Sakit,Alpha'));
@@ -43,7 +49,7 @@ async function halaman(id,el){
   const f=el.querySelector('form');if(!f)return;
   const kirim=async(a,p)=>{
    f.querySelector('button').disabled=true;
-   try{const r=await panggil(a,{sheet,...p});pesan=r.akun?'Catat sekarang, PIN hanya tampil sekali:\n'+r.akun:r.info||'Tersimpan.';await muat();gambar()}
+   try{const r=await panggil(a,{sheet,...p});pesan=r.akun?'Catat sekarang, PIN hanya tampil sekali:\n'+r.akun:r.info||'Tersimpan.';await muat();sheet==='Tes'?render():gambar()}
    catch(e){f.querySelector('.err').textContent=e.message;f.querySelector('button').disabled=false}
   };
   f.onsubmit=e=>{e.preventDefault();kirim('simpan',{id:f.dataset.id,data:Object.fromEntries(new FormData(f))})};
@@ -57,4 +63,45 @@ async function halaman(id,el){
  const ada=perlu.every(s=>C[s]);
  if(ada)gambar();else el.innerHTML='<p>Memuat…</p>';
  try{if(await muat()||!ada)gambar()}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+let jam;
+async function ujian(el){
+ clearInterval(jam);
+ const gagal=e=>el.innerHTML=`<p class="err">${esc(e.message)}</p>`;
+ el.innerHTML='<p>Memuat…</p>';
+ try{
+  const d=await panggil('tes_daftar');
+  el.innerHTML='<h2>Tes</h2>'+(d.map(t=>`<div style="padding:12px 0;border-bottom:1px solid #eee"><b>${esc(t.Judul)}</b><br><small>${t.DurasiMenit} menit · KKM ${esc(t.KKM)} · Nilai terbaik ${t.nilai??'-'}</small><br>${t.berjalan||t.sisa>0?`<button data-t="${esc(t.TesID)}">${t.berjalan?'Lanjutkan':'Kerjakan'}</button>`:''}</div>`).join('')||'<p>Belum ada tes.</p>');
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{
+   if(!confirm('Mulai tes sekarang? Waktu langsung berjalan.'))return;
+   b.disabled=true;
+   try{kerjakan(el,await panggil('tes_mulai',{id:b.dataset.t}))}catch(e){gagal(e)}
+  });
+ }catch(e){gagal(e)}
+}
+function kerjakan(el,d){
+ const k='tes_'+d.hasil,akhir=Date.now()+d.sisaMs;
+ let j={},pindah=0,sedang=false;
+ try{j=JSON.parse(localStorage.getItem(k))||{}}catch(e){}
+ el.innerHTML=`<h2>${esc(d.judul)}</h2><p><b id="waktu"></b></p><form style="margin:0;max-width:700px;text-align:left">${d.soal.map((s,n)=>`<fieldset style="border:0;padding:8px 0"><p style="white-space:pre-line">${n+1}. ${esc(s.Teks)}</p>${s.Opsi.map((o,i)=>`<label style="display:block;padding:10px 0"><input type="radio" style="min-height:0" name="${esc(s.SoalID)}" value="${'ABCDE'[i]}" ${j[s.SoalID]==='ABCDE'[i]?'checked':''}> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button>Kirim jawaban</button><p class="err"></p></form>`;
+ const f=el.querySelector('form');
+ const lihat=()=>{if(document.hidden&&f.isConnected){pindah++;f.querySelector('.err').textContent='Peringatan: Anda berpindah tab. Ini dicatat.'}};
+ document.addEventListener('visibilitychange',lihat);
+ const kirim=async()=>{
+  if(sedang)return;sedang=true;
+  try{
+   const r=await panggil('tes_kirim',{id:d.id,jawaban:j,pindah});
+   clearInterval(jam);document.removeEventListener('visibilitychange',lihat);
+   try{localStorage.removeItem(k)}catch(e){}
+   el.innerHTML=`<h2>Nilai Anda: ${r.nilai}</h2><p>KKM ${esc(r.kkm)}</p>`;
+  }catch(e){sedang=false;f.querySelector('.err').textContent=e.message}
+ };
+ f.onchange=e=>{j[e.target.name]=e.target.value;try{localStorage.setItem(k,JSON.stringify(j))}catch(x){}};
+ f.onsubmit=e=>{e.preventDefault();if(confirm('Kirim jawaban sekarang?'))kirim()};
+ jam=setInterval(()=>{
+  if(!f.isConnected){clearInterval(jam);document.removeEventListener('visibilitychange',lihat);return}
+  const s=Math.max(0,Math.round((akhir-Date.now())/1000));
+  el.querySelector('#waktu').textContent=`Sisa waktu ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  if(!s){clearInterval(jam);kirim()}
+ },1000);
 }
