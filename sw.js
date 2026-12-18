@@ -1,4 +1,4 @@
-const C='fisikaku-v6';
+const C='fisikaku-v7';
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
  e.respondWith(caches.open(C).then(async c=>{
