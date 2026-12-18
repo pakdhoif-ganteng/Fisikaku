@@ -1,156 +1,400 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4B2A8A">
-<title>FisikaKU</title>
-<link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0}
-body{font-family:Cambria,Caladea,Georgia,serif;color:#1C2150;background:#fbf9ff}
-a{color:inherit;text-decoration:none}
-button,input{font:inherit;min-height:44px;border-radius:99px;padding:8px 20px;border:1px solid #ddd}
-button,.btn{background:#4B2A8A;color:#fff;border:0;cursor:pointer;font-weight:600}
-.btn{display:inline-block;padding:10px 24px;border-radius:99px;margin-top:12px}
-.bar{background:#4B2A8A;color:#fff;text-align:center;padding:8px;font-size:13px}
-header,nav,main{max-width:1280px;margin:auto;padding:12px 16px}
-header{display:flex;justify-content:space-between;align-items:center}
-h1,h2{line-height:1.3}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav a{padding:10px 12px;white-space:nowrap;min-height:44px}
-nav a.on{font-weight:700;border-bottom:3px solid #4B2A8A}
-.hero{background:linear-gradient(100deg,#eadfff,#DDF1FB);border-radius:18px;padding:32px 24px}
-.tulis{font-style:italic;font-weight:700;color:#c02a68;font-size:20px}
-.ikon{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;margin:24px 0;text-align:center;font-size:13px}
-.ikon i{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 6px;border-radius:50%;background:#e9e0ff;font-style:normal;font-size:26px}
-.ikon a:nth-child(2n) i{background:#BDEBDD}
-.ikon a:nth-child(3n) i{background:#ffdbe6}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.kartu{background:#BDEBDD;border-radius:16px;padding:20px}
-.kartu+.kartu{background:#DDF1FB}
-footer{background:#1C2150;color:#fff;padding:24px 16px;margin-top:32px;text-align:center}
-form{max-width:340px;margin:12vh auto;display:grid;gap:12px;padding:16px;text-align:center}
-.err{color:#b00020}
-@media(max-width:700px){
- .ikon{grid-template-columns:repeat(4,1fr)}
- nav{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 10px #0001;padding:4px 8px;z-index:2}
- footer{padding-bottom:90px}
- .kartu{padding:14px}
-}
-#bawah,#lainnya{display:none}
-@media(max-width:900px),(pointer:coarse){
- nav{display:none}
- #bawah{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff;box-shadow:0 -2px 12px #0002;padding-bottom:env(safe-area-inset-bottom)}
- #bawah>*{flex:1;min-height:58px;padding:6px 0;background:none;color:#1C2150;border-radius:0;text-align:center;font-size:11px}
- #bawah .on{color:#4B2A8A;font-weight:700;background:#f0eaff}
- #lainnya.buka{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:fixed;left:0;right:0;bottom:60px;z-index:98;background:#fff;margin:0;padding:16px;max-height:65vh;overflow:auto;box-shadow:0 -6px 20px #0003}
- footer{padding-bottom:100px}
-}
-select,textarea{border:1px solid #ddd;border-radius:16px;padding:8px 14px;background:#fff;font:inherit;width:100%}
-.daftar{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:start}
-.item{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px #0001;overflow-wrap:anywhere}
-form.fm{max-width:none;margin:0 0 16px;padding:16px;text-align:left;background:#fff;border-radius:16px;box-shadow:0 2px 8px #0001}
-form.fm input{width:100%}
-@media(min-width:900px){.dua{display:grid;grid-template-columns:minmax(300px,360px) 1fr;gap:24px;align-items:start}form.fm{position:sticky;top:12px;margin:0}}
-.sosmed{display:flex;gap:12px;justify-content:center;margin-top:12px}
-.sosmed a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffff26;color:#fff}
-.sosmed a:not([href]){opacity:.4}
-.sosmed svg{width:22px;height:22px;fill:currentColor}
-@media(max-width:900px),(pointer:coarse){
- #app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
- #app>header,#app>main{width:100%}
- #app>main{flex:1}
- body{font-size:15px}
- .bar{padding:5px;font-size:12px}
- header{padding:6px 14px}
- header button{min-height:38px;padding:4px 16px}
- main{padding:8px 14px}
- h2{font-size:18px}
- footer{padding:8px 14px;margin-top:0;font-size:13px}
- .sosmed{margin-top:6px;gap:10px}
- .sosmed a{width:36px;height:36px}
- .sosmed svg{width:18px;height:18px}
- .home .hero{padding:12px 16px;border-radius:14px}
- .home .hero h1{font-size:22px}
- .home .hero p{font-size:13px}
- .home .hero .tulis{font-size:16px}
- .home .hero .btn{margin-top:6px;padding:6px 18px;font-size:14px}
- .home .ikon{margin:10px 0;gap:6px;font-size:11px}
- .home .ikon i{width:46px;height:46px;font-size:22px;margin-bottom:3px}
- .home .duo{gap:10px}
- .home .kartu{padding:10px 12px;border-radius:14px}
- .home .kartu h2{font-size:15px}
- .home .kartu p{font-size:13px}
-}
-</style>
-</head>
-<body>
-<div id="app"></div>
-<script src="config.js"></script>
-<script src="kelola.js"></script>
-<script>
-const MENU=[['beranda','Beranda','🏠','guru murid ortu'],['video','Video','▶️','guru murid',2],['dokumen','Dokumen','📄','guru murid',2],['tes','Tes','📝','guru murid',3],['absensi','Absensi','📍','guru murid ortu',4],['rapor','Rapor','📊','guru murid ortu',5],['murid','Murid','👥','guru',2],['jadwal','Jadwal','📅','guru',4],['konstanta','Konstanta','∑','guru murid'],['tagihan','Tagihan','🧾','guru ortu',6],['pengaturan','Pengaturan','⚙️','guru',6]];
-const K=[['Gravitasi (G)','6,674×10⁻¹¹ N·m²/kg²'],['Percepatan gravitasi (g)','9,81 m/s²'],['Coulomb (k)','8,99×10⁹ N·m²/C²'],['Cahaya (c)','3,00×10⁸ m/s'],['Planck (h)','6,626×10⁻³⁴ J·s'],['Muatan elektron (e)','1,602×10⁻¹⁹ C']];
-const IKON={
- facebook:'<path d="M22 12a10 10 0 1 0-11.5 9.9v-7H7.9V12h2.6V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/>',
- youtube:'<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/>',
- tiktok:'<path d="M16.5 3c.3 2.3 1.6 3.7 3.9 3.9v2.9c-1.4.1-2.6-.3-3.8-1.1v5.7c0 3.6-2.6 5.6-5.5 5.6a5.5 5.5 0 0 1-.9-10.9v3a2.6 2.6 0 1 0 1.8 2.4V3h4.5z"/>',
- instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2"/>'
+// FisikaKU — REST API (Tahap 1). Rahasia hanya di Script Properties.
+// Opsional: tempel ID spreadsheet sendiri (bagian di URL antara /d/ dan /edit), lalu jalankan setup.
+const ID_SPREADSHEET = '';
+const PROPS = PropertiesService.getScriptProperties();
+const SKEMA = {
+  Pengguna: 'UserID,Nama,Peran,Username,PinHash,Salt,Status',
+  Murid: 'MuridID,UserID,OrtuUserID,Sekolah,Kelas,Paket,WAMurid,WAOrtu,EmailOrtu,Status',
+  Jadwal: 'JadwalID,MuridID,Hari,Jam,LokasiID',
+  Lokasi: 'LokasiID,Nama,Latitude,Longitude,RadiusMeter',
+  Video: 'VideoID,Jenjang,Bab,Episode,Judul,URL',
+  Progres: 'MuridID,VideoID,Selesai,Catatan',
+  Dokumen: 'DokumenID,Bab,Jenis,Judul,FileID',
+  Tes: 'TesID,Judul,Bab,DurasiMenit,KKM,BatasPercobaan,Aktif',
+  Soal: 'SoalID,TesID,Teks,GambarID,Opsi,Kunci,Bobot',
+  Hasil_Tes: 'HasilID,TesID,MuridID,Jawaban,Nilai,PindahTab,Mulai,Selesai',
+  Absensi: 'AbsenID,MuridID,Tanggal,Status,JamCheckIn,Latitude,Longitude,Jarak,Akurasi,Jurnal,DiubahOleh',
+  Catatan_Rapor: 'MuridID,Periode,Catatan',
+  Tagihan: 'TagihanID,MuridID,Jenis,Periode,Jumlah,JatuhTempo,Status',
+  Pembayaran: 'PembayaranID,TagihanID,Jumlah,BuktiID,Status,VerifiedAt,NoKwitansi',
+  Log_Notifikasi: 'LogID,TagihanID,Kanal,Jenis,Status,Tanggal',
+  Pengumuman: 'Judul,Isi,Tanggal',
+  Pengaturan: 'Kunci,Nilai',
+  Konstanta: 'KonstantaID,Nama,Nilai,Satuan'
 };
-const sosmed=()=>Object.keys(IKON).map(n=>`<a ${/^https:\/\//.test((data.sosmed||{})[n])?`href="${esc((data.sosmed||{})[n])}" target="_blank" rel="noopener"`:''} aria-label="${n}"><svg viewBox="0 0 24 24">${IKON[n]}</svg></a>`).join('');
-const $=document.getElementById('app'),S=sessionStorage;
-const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const baca=k=>{try{return JSON.parse(S.getItem(k))}catch(e){return null}};
-let data=baca('data');
 
-async function api(action,payload){
- const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,payload,token:S.getItem('token')}),signal:AbortSignal.timeout(45000)});
- return r.json();
+// Jalankan sekali dari editor. PIN awal tampil di Log.
+function setup() {
+  let id = (ID_SPREADSHEET.match(/[-\w]{25,}/) || [])[0] || PROPS.getProperty('SPREADSHEET_ID');
+  const ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Database FisikaKU');
+  PROPS.setProperty('SPREADSHEET_ID', ss.getId());
+  if (!PROPS.getProperty('SESSION_SECRET')) PROPS.setProperty('SESSION_SECRET', Utilities.getUuid() + Utilities.getUuid());
+  Object.keys(SKEMA).forEach(function (n) {
+    if (ss.getSheetByName(n)) return;
+    const sh = ss.insertSheet(n), h = SKEMA[n].split(',');
+    sh.getRange(1, 1, sh.getMaxRows(), h.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    if (n === 'Konstanta') sh.getRange(2, 1, 6, 4).setValues([['K1', 'Percepatan gravitasi (g)', '9,81', 'm/s²'], ['K2', 'Konstanta gravitasi (G)', '6,674×10⁻¹¹', 'N·m²/kg²'], ['K3', 'Konstanta Coulomb (k)', '8,99×10⁹', 'N·m²/C²'], ['K4', 'Kecepatan cahaya (c)', '3,00×10⁸', 'm/s'], ['K5', 'Konstanta Planck (h)', '6,626×10⁻³⁴', 'J·s'], ['K6', 'Muatan elektron (e)', '1,602×10⁻¹⁹', 'C']]);
+  });
+  const us = ss.getSheetByName('Pengguna');
+  if (us.getLastRow() > 1) return;
+  [['U1', 'Guru', 'guru', 'guru'], ['U2', 'Murid Contoh', 'murid', 'murid'], ['U3', 'Orang Tua Contoh', 'ortu', 'ortu']].forEach(function (a) {
+    const pin = String(parseInt(Utilities.getUuid().slice(0, 8), 16) % 1000000).padStart(6, '0');
+    const salt = Utilities.getUuid();
+    us.appendRow([a[0], a[1], a[2], a[3], hmac_(salt + pin), salt, 'Aktif']);
+    Logger.log(a[3] + ' PIN: ' + pin);
+  });
+  ss.getSheetByName('Murid').appendRow(['M1', 'U2', 'U3', '', '12', '8', '', '', '', 'Aktif']);
 }
-function keluar(){S.clear();data=null;location.hash='';render()}
 
-function render(){
- if(!data){
-  $.innerHTML='<form id="f"><h1>FisikaKU</h1><p class="tulis">Belajar Fisika Tanpa Ribet!</p><input name="username" placeholder="Username" autocomplete="username" required><input name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="PIN 6 digit" required><button>Masuk</button><p class="err" role="alert"></p></form>';
-  document.getElementById('f').onsubmit=async e=>{
-   e.preventDefault();
-   const f=e.target,b=f.querySelector('button'),err=f.querySelector('.err');
-   b.disabled=true;b.textContent='Memeriksa…';err.textContent='';
-   try{
-    const r=await api('login',Object.fromEntries(new FormData(f)));
-    if(!r.ok)throw Error(r.pesan);
-    S.setItem('token',r.token);S.setItem('data',JSON.stringify(data=r.data));render();
-   }catch(x){err.textContent=x.message;b.disabled=false;b.textContent='Masuk'}
+function hmac_(s) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, PROPS.getProperty('SESSION_SECRET')));
+}
+
+function tabel_(n) {
+  const c = CacheService.getScriptCache(), hit = c.get('t_' + n);
+  if (hit) return JSON.parse(hit);
+  const v = db_().getSheetByName(n).getDataRange().getDisplayValues();
+  const h = v.shift();
+  const rows = v.map(function (r) { const o = {}; h.forEach(function (k, i) { o[k] = r[i]; }); return o; });
+  const s = JSON.stringify(rows);
+  if (s.length < 30000) c.put('t_' + n, s, 60);
+  return rows;
+}
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, pesan: 'API FisikaKU aktif.' })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  let out;
+  try {
+    const q = JSON.parse(e.postData.contents);
+    if (q.action === 'login') out = login_(q.payload || {});
+    else if (q.action === 'boot') out = { ok: true, data: boot_(sesi_(q.token)) };
+    else if (['list', 'simpan', 'hapus'].indexOf(q.action) >= 0) out = { ok: true, data: kelola_(sesi_(q.token), q.action, q.payload || {}) };
+    else if (q.action === 'semua') out = { ok: true, data: semua_(sesi_(q.token)) };
+    else if (q.action === 'sosmed') out = { ok: true, data: sosmed_(sesi_(q.token), q.payload || {}) };
+    else if (q.action === 'checkin') out = { ok: true, data: checkin_(sesi_(q.token), q.payload || {}) };
+    else if (/^tes_/.test(q.action)) out = { ok: true, data: tes_(sesi_(q.token), q.action, q.payload || {}) };
+    else out = { ok: false, pesan: 'Aksi tidak dikenal.' };
+  } catch (err) {
+    out = { ok: false, pesan: err.message, keluar: err.message.indexOf('Sesi') === 0 };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function login_(p) {
+  const nama = String(p.username || '').trim().toLowerCase().slice(0, 40);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const c = CacheService.getScriptCache(), key = 'gagal_' + nama, gagal = Number(c.get(key) || 0);
+    if (gagal >= 5) throw new Error('Akun dikunci 15 menit.');
+    const u = tabel_('Pengguna').filter(function (x) { return x.Username.toLowerCase() === nama && x.Status === 'Aktif'; })[0];
+    if (!u || hmac_(u.Salt + p.pin) !== u.PinHash) {
+      c.put(key, String(gagal + 1), 900);
+      throw new Error('Username atau PIN salah.');
+    }
+    c.remove(key);
+    const isi = Utilities.base64EncodeWebSafe(JSON.stringify({ u: u.UserID, x: Date.now() + 12 * 3600000 }));
+    return { ok: true, token: isi + '.' + hmac_(isi), data: boot_(u) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function sesi_(token) {
+  const b = String(token || '').split('.');
+  if (b.length !== 2 || hmac_(b[0]) !== b[1]) throw new Error('Sesi tidak valid.');
+  const d = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b[0])).getDataAsString());
+  const u = tabel_('Pengguna').filter(function (x) { return x.UserID === d.u && x.Status === 'Aktif'; })[0];
+  if (!u || d.x < Date.now()) throw new Error('Sesi berakhir. Silakan masuk lagi.');
+  return u;
+}
+
+// Hak akses disaring di server: murid/ortu hanya menerima datanya sendiri.
+function boot_(u) {
+  const guru = u.Peran === 'guru';
+  const murid = tabel_('Murid').filter(function (m) {
+    return guru || (u.Peran === 'murid' ? m.UserID : m.OrtuUserID) === u.UserID;
+  });
+  const ids = murid.map(function (m) { return m.MuridID; });
+  const milik = function (r) { return ids.indexOf(r.MuridID) >= 0; };
+  const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][Number(Utilities.formatDate(new Date(), 'Asia/Jakarta', 'u')) % 7];
+  return {
+    nama: u.Nama,
+    sosmed: (function () {
+      const o = {};
+      tabel_('Pengaturan').forEach(function (r) { if (r.Kunci.indexOf('sosmed_') === 0) o[r.Kunci.slice(7)] = r.Nilai; });
+      return o;
+    })(),
+    peran: u.Peran,
+    muridAktif: murid.filter(function (m) { return m.Status === 'Aktif'; }).length,
+    jadwal: tabel_('Jadwal').filter(function (j) { return milik(j) && j.Hari === hari; }).map(function (j) { return j.Jam; }).sort(),
+    belumLunas: u.Peran === 'murid' ? null : tabel_('Tagihan').filter(function (t) { return milik(t) && t.Status !== 'Lunas'; }).length,
+    pengumuman: tabel_('Pengumuman').slice(-3).reverse()
   };
-  return;
- }
- const menu=MENU.filter(m=>m[3].includes(data.peran));
- const m=menu.find(m=>m[0]===location.hash.slice(1))||menu[0];
- let isi;
- if(m[0]==='beranda'){
-  const p=data.peran;
-  isi=`<section class="hero"><p class="tulis">Halo, ${esc(data.nama)}!</p><h1>Fisika Itu Seru!</h1><p>${p==='guru'?data.muridAktif+' murid aktif':p==='ortu'?'Pantau perkembangan belajar anak Anda.':'Satu bab hari ini, lebih paham besok.'}</p><a class="btn" href="#${p==='murid'?'video':'rapor'}">${p==='murid'?'Lanjut Belajar':'Lihat Rapor'}</a></section>
-  <div class="ikon">${menu.slice(1,9).map(x=>`<a href="#${x[0]}"><i>${x[2]}</i>${x[1]}</a>`).join('')}</div>
-  <div class="duo"><div class="kartu"><h2>Jadwal hari ini</h2><p>${esc(data.jadwal.join(', ')||'Tidak ada jadwal')}</p></div><div class="kartu">${data.belumLunas===null?'<h2>Tes</h2><p>Tersedia di tahap 3</p>':`<h2>Tagihan</h2><p>${data.belumLunas} belum lunas</p>`}</div></div>`;
- }else if(m[0]==='konstanta'){
-  isi='<h2>Konstanta Fisika</h2><div class="daftar">'+K.map(k=>`<p class="item">${k[0]}<br><b>${k[1]}</b></p>`).join('')+'</div>';
- }else isi=`<section class="hero"><h2>${m[2]} ${m[1]}</h2><p>Modul ini dibangun pada tahap ${m[4]}.</p></section>`;
- const info=data.pengumuman[0];
- $.innerHTML=`<div class="bar">📢 ${esc(info?info.Judul:'Selamat datang di FisikaKU')}</div><header><b>FisikaKU</b><button id="out">Keluar</button></header><nav>${menu.map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}">${x[1]}</a>`).join('')}</nav><main class="${m[0]==='beranda'?'home':''}">${isi}</main><footer>FisikaKU · Bimbel Fisika<div class="sosmed">${sosmed()}</div></footer><div id="lainnya" class="ikon">${menu.map(x=>`<a href="#${x[0]}"><i>${x[2]}</i>${x[1]}</a>`).join('')}</div><div id="bawah">${menu.filter(x=>({guru:['beranda','murid','tes','tagihan'],murid:['beranda','video','tes','rapor'],ortu:['beranda','absensi','rapor','tagihan']})[data.peran].includes(x[0])).map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}"><div style="font-size:20px">${x[2]}</div>${x[1]}</a>`).join('')}<button id="lagi"><div style="font-size:20px">☰</div>Menu</button></div>`;
- document.getElementById('lagi').onclick=()=>document.getElementById('lainnya').classList.toggle('buka');
- document.getElementById('out').onclick=keluar;
- halaman(m[0],document.querySelector("main"));
- document.querySelector('nav .on').scrollIntoView({block:'nearest',inline:'nearest'});
 }
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-render();
-// Tampil dari cache dulu, segarkan di latar.
-if(data)api('boot').then(r=>{
- if(r.ok){S.setItem('data',JSON.stringify(data=r.data));render()}else if(r.keluar)keluar();
-}).catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script>
-</body>
-</html>
+
+// ---------- Tahap 2: kelola data ----------
+const ENT = {
+  Konstanta: { id: 'KonstantaID', f: ['Nama', 'Nilai', 'Satuan'] },
+  Tes: { id: 'TesID', f: ['Judul', 'Bab', 'DurasiMenit', 'KKM', 'BatasPercobaan', 'Aktif'] },
+  Soal: { id: 'SoalID', f: ['TesID', 'Teks', 'Opsi', 'Kunci', 'Bobot'] },
+  Murid: { id: 'MuridID', f: ['Sekolah', 'Kelas', 'Paket', 'WAMurid', 'WAOrtu', 'EmailOrtu'] },
+  Video: { id: 'VideoID', f: ['Jenjang', 'Bab', 'Episode', 'Judul', 'URL'] },
+  Dokumen: { id: 'DokumenID', f: ['Bab', 'Jenis', 'Judul', 'FileID'] },
+  Jadwal: { id: 'JadwalID', f: ['MuridID', 'Hari', 'Jam', 'LokasiID'] },
+  Lokasi: { id: 'LokasiID', f: ['Nama', 'Latitude', 'Longitude', 'RadiusMeter'] },
+  Pengumuman: { id: 'Tanggal', f: ['Judul', 'Isi'] },
+  Absensi: { id: 'AbsenID', f: ['MuridID', 'Tanggal', 'Status', 'Jurnal'] },
+  Catatan_Rapor: { id: 'CatatanID', f: ['MuridID', 'Periode', 'Catatan'] },
+  Tagihan: { id: 'TagihanID', f: ['MuridID', 'Jenis', 'Periode', 'Jumlah', 'JatuhTempo', 'Status'] }
+};
+
+function kelola_(u, aksi, p) {
+  const n = p.sheet, e = ENT[n], guru = u.Peran === 'guru';
+  if (!e) throw new Error('Data tidak dikenal.');
+  const boleh = { murid: ['Video', 'Dokumen', 'Absensi', 'Catatan_Rapor', 'Konstanta'], ortu: ['Absensi', 'Catatan_Rapor', 'Tagihan'] };
+  if (!guru && !(aksi === 'list' && (boleh[u.Peran] || []).indexOf(n) >= 0)) throw new Error('Akses ditolak.');
+  if (aksi === 'list') {
+    if (n !== 'Murid') {
+      if (guru || e.f[0] !== 'MuridID') return tabel_(n);
+      const ids = tabel_('Murid').filter(function (m) { return (u.Peran === 'murid' ? m.UserID : m.OrtuUserID) === u.UserID; }).map(function (m) { return m.MuridID; });
+      return tabel_(n).filter(function (r) { return ids.indexOf(r.MuridID) >= 0; });
+    }
+    const nama = {};
+    tabel_('Pengguna').forEach(function (x) { nama[x.UserID] = x.Nama; });
+    return tabel_(n).filter(function (m) { return m.Status === 'Aktif'; }).map(function (m) { m.Nama = nama[m.UserID]; return m; });
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (aksi === 'hapus') {
+      if (n === 'Tagihan' && baca_(n).v.some(function (r) { return r[0] === p.id && r[6] === 'Lunas'; })) throw new Error('Tagihan lunas tidak bisa dihapus.');
+      if (n === 'Murid') {
+        const m = tabel_(n).filter(function (x) { return x.MuridID === p.id; })[0];
+        if (!m) throw new Error('Murid tidak ditemukan.');
+        tulis_(n, e.id, p.id, { Status: 'Nonaktif' });
+        [m.UserID, m.OrtuUserID].forEach(function (id) { tulis_('Pengguna', 'UserID', id, { Status: 'Nonaktif' }); });
+      } else {
+        const t = baca_(n), i = t.v.findIndex(function (r) { return r[t.h.indexOf(e.id)] === p.id; });
+        if (i >= 0) t.sh.deleteRow(i + 2);
+        CacheService.getScriptCache().remove('t_' + n);
+      }
+      return { rows: kelola_(u, 'list', { sheet: n }) };
+    }
+    const d = p.data || {}, obj = {};
+    e.f.forEach(function (k) { obj[k] = String(d[k] || '').trim(); });
+    ['URL', 'FileID'].forEach(function (k) { if (k in obj && !/^https:\/\//.test(obj[k])) throw new Error('Link harus diawali https://'); });
+    let id = p.id, akun = '';
+    if (n === 'Murid') {
+      if (!String(d.Nama || '').trim()) throw new Error('Nama wajib diisi.');
+      if (id) {
+        const m = tabel_(n).filter(function (x) { return x.MuridID === id; })[0];
+        if (!m) throw new Error('Murid tidak ditemukan.');
+        tulis_('Pengguna', 'UserID', m.UserID, { Nama: d.Nama });
+      } else {
+        const user = String(d.Username || '').trim().toLowerCase();
+        if (!/^[a-z0-9._]{3,30}$/.test(user)) throw new Error('Username: 3-30 huruf kecil, angka, titik.');
+        if (baca_('Pengguna').v.some(function (r) { return r[3] === user || r[3] === user + '.ortu'; })) throw new Error('Username sudah dipakai.');
+        [['UserID', user, 'murid', d.Nama], ['OrtuUserID', user + '.ortu', 'ortu', 'Orang Tua ' + d.Nama]].forEach(function (a) {
+          const uid = 'U' + Utilities.getUuid().slice(0, 8), salt = Utilities.getUuid();
+          const pin = String(parseInt(Utilities.getUuid().slice(0, 8), 16) % 1000000).padStart(6, '0');
+          tulis_('Pengguna', 'UserID', uid, { UserID: uid, Nama: a[3], Peran: a[2], Username: a[1], PinHash: hmac_(salt + pin), Salt: salt, Status: 'Aktif' });
+          obj[a[0]] = uid;
+          akun += a[1] + ' PIN: ' + pin + '\n';
+        });
+        obj.Status = 'Aktif';
+      }
+    }
+    if (['Absensi', 'Catatan_Rapor', 'Tagihan'].indexOf(n) >= 0 && e.f.some(function (k) { return k !== 'Jurnal' && k !== 'Status' && !obj[k]; })) throw new Error('Lengkapi semua isian.');
+    if (n === 'Lokasi') {
+      if (!(Math.abs(Number(obj.Latitude)) <= 90 && Math.abs(Number(obj.Longitude)) <= 180 && obj.Latitude && obj.Longitude)) throw new Error('Latitude/Longitude tidak valid.');
+      obj.RadiusMeter = String(Math.min(1000, Math.max(30, Number(obj.RadiusMeter) || 100)));
+    }
+    if (n === 'Soal') {
+      const banyak = obj.Opsi.split('\n').length;
+      if (!obj.TesID || !obj.Teks || banyak < 2 || banyak > 5 || 'ABCDE'.indexOf(obj.Kunci) >= banyak || !obj.Kunci) throw new Error('Isi soal, 2-5 opsi (satu per baris), dan kunci yang sesuai.');
+    }
+    if (n === 'Catatan_Rapor') baca_(n).sh.getRange(1, 4).setValue('CatatanID');
+    if (n === 'Absensi') {
+      if (baca_(n).v.some(function (r) { return r[0] !== id && r[1] === obj.MuridID && r[2] === obj.Tanggal; })) throw new Error('Absen murid pada tanggal itu sudah ada.');
+      obj.DiubahOleh = u.Nama;
+    }
+    if (n === 'Tagihan') {
+      if (!(Number(obj.Jumlah) > 0)) throw new Error('Jumlah harus angka lebih dari 0.');
+      obj.Status = obj.Status === 'Lunas' ? 'Lunas' : 'Belum Bayar';
+      const lama = baca_(n).v;
+      const ada = function (m) { return lama.some(function (r) { return r[0] !== id && r[1] === m && r[2] === obj.Jenis && r[3] === obj.Periode; }); };
+      if (!id) {
+        const sasaran = obj.MuridID === '*' ? tabel_('Murid').filter(function (m) { return m.Status === 'Aktif'; }).map(function (m) { return m.MuridID; }) : [obj.MuridID];
+        let jumlah = 0;
+        sasaran.forEach(function (m) {
+          if (ada(m)) return;
+          const tid = Utilities.getUuid().slice(0, 8);
+          tulis_(n, e.id, tid, Object.assign({}, obj, { TagihanID: tid, MuridID: m }));
+          jumlah++;
+        });
+        return { info: jumlah + ' tagihan diterbitkan (duplikat dilewati).', rows: kelola_(u, 'list', { sheet: n }) };
+      }
+      if (ada(obj.MuridID)) throw new Error('Tagihan periode itu sudah ada.');
+    }
+    if (!id) {
+      id = n === 'Pengumuman' ? new Date().toISOString() : Utilities.getUuid().slice(0, 8);
+      obj[e.id] = id;
+    }
+    tulis_(n, e.id, id, obj);
+    return { akun: akun, rows: kelola_(u, 'list', { sheet: n }) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function baca_(n) {
+  const sh = db_().getSheetByName(n);
+  const v = sh.getDataRange().getDisplayValues();
+  return { sh: sh, h: v.shift(), v: v };
+}
+
+// Ubah baris yang cocok, atau tambah baris baru.
+function tulis_(n, kolom, nilai, obj) {
+  const t = baca_(n), i = t.v.findIndex(function (r) { return r[t.h.indexOf(kolom)] === nilai; });
+  const baris = t.h.map(function (k, j) {
+    const s = String(k in obj ? obj[k] : i < 0 ? '' : t.v[i][j]).slice(0, 5000);
+    return /^[=+\-@]/.test(s) && !/^[+-]?\d+([.,]\d+)?$/.test(s) ? "'" + s : s;
+  });
+  const no = i < 0 ? t.v.length + 2 : i + 2;
+  if (no > t.sh.getMaxRows()) t.sh.insertRowAfter(t.sh.getMaxRows());
+  t.sh.getRange(no, 1, 1, baris.length).setNumberFormat('@').setValues([baris]);
+  SpreadsheetApp.flush();
+  CacheService.getScriptCache().remove('t_' + n);
+}
+
+// ---------- Tes: kunci tidak pernah dikirim ke murid ----------
+function tes_(u, aksi, p) {
+  const m = tabel_('Murid').filter(function (x) { return x.UserID === u.UserID && x.Status === 'Aktif'; })[0];
+  if (u.Peran !== 'murid' || !m) throw new Error('Akses ditolak.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    // Kolom: 0 HasilID, 1 TesID, 2 MuridID, 3 Jawaban, 4 Nilai, 5 PindahTab, 6 Mulai, 7 Selesai
+    const milik = baca_('Hasil_Tes').v.filter(function (r) { return r[2] === m.MuridID; });
+    const aktif = tabel_('Tes').filter(function (t) { return t.Aktif === 'Ya'; });
+    if (aksi === 'tes_daftar') return aktif.map(function (t) {
+      const r = milik.filter(function (x) { return x[1] === t.TesID; });
+      const nilai = r.filter(function (x) { return x[7]; }).map(function (x) { return Number(x[4]); });
+      return { TesID: t.TesID, Judul: t.Judul, DurasiMenit: Number(t.DurasiMenit) || 30, KKM: t.KKM, sisa: (Number(t.BatasPercobaan) || 1) - r.length,
+        berjalan: r.some(function (x) { return !x[7]; }), nilai: nilai.length ? Math.max.apply(null, nilai) : null };
+    });
+    const t = aktif.filter(function (x) { return x.TesID === p.id; })[0];
+    if (!t) throw new Error('Tes tidak tersedia.');
+    const soal = tabel_('Soal').filter(function (s) { return s.TesID === p.id; });
+    if (!soal.length) throw new Error('Tes ini belum punya soal.');
+    const durasi = (Number(t.DurasiMenit) || 30) * 60000;
+    const coba = milik.filter(function (x) { return x[1] === p.id; });
+    let buka = coba.filter(function (x) { return !x[7]; })[0];
+    const lewat = buka && Date.now() > Date.parse(buka[6]) + durasi + 60000;
+    if (lewat) tulis_('Hasil_Tes', 'HasilID', buka[0], { Nilai: 0, Selesai: new Date().toISOString() });
+    if (aksi === 'tes_kirim') {
+      if (!buka) throw new Error('Tes sudah dikirim.');
+      if (lewat) throw new Error('Waktu habis. Percobaan ini bernilai 0.');
+      let total = 0, benar = 0;
+      soal.forEach(function (s) {
+        const b = Number(s.Bobot) || 1;
+        total += b;
+        if ((p.jawaban || {})[s.SoalID] === s.Kunci) benar += b;
+      });
+      const nilai = Math.round(benar / total * 100);
+      tulis_('Hasil_Tes', 'HasilID', buka[0], { Jawaban: JSON.stringify(p.jawaban || {}), Nilai: nilai, PindahTab: Number(p.pindah) || 0, Selesai: new Date().toISOString() });
+      return { nilai: nilai, kkm: t.KKM };
+    }
+    if (!buka || lewat) {
+      if (coba.length >= (Number(t.BatasPercobaan) || 1)) throw new Error('Batas percobaan habis.');
+      const id = Utilities.getUuid().slice(0, 8), mulai = new Date().toISOString();
+      tulis_('Hasil_Tes', 'HasilID', id, { HasilID: id, TesID: p.id, MuridID: m.MuridID, Mulai: mulai });
+      buka = [id, p.id, m.MuridID, '', '', '', mulai];
+    }
+    return { id: p.id, hasil: buka[0], judul: t.Judul, sisaMs: Date.parse(buka[6]) + durasi - Date.now(),
+      soal: soal.map(function (s) { return { SoalID: s.SoalID, Teks: s.Teks, Opsi: s.Opsi.split('\n') }; }).sort(function () { return Math.random() - 0.5; }) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Jalankan dari editor untuk memeriksa spreadsheet yang dipakai.
+function cek() {
+  const ss = db_();
+  Logger.log(ss.getUrl());
+  ss.getSheets().forEach(function (s) { Logger.log(s.getName() + ': ' + Math.max(0, s.getLastRow() - 1) + ' baris'); });
+}
+
+// ---------- Check-in lokasi (jarak dihitung di server) ----------
+function checkin_(u, p) {
+  const m = tabel_('Murid').filter(function (x) { return x.UserID === u.UserID && x.Status === 'Aktif'; })[0];
+  if (u.Peran !== 'murid' || !m) throw new Error('Akses ditolak.');
+  const lat = Number(p.lat), lng = Number(p.lng), akur = Number(p.akurasi);
+  if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && akur >= 0)) throw new Error('Data lokasi tidak valid.');
+  const tz = 'Asia/Jakarta', now = new Date(), f = function (x) { return Utilities.formatDate(now, tz, x); };
+  const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][Number(f('u')) % 7];
+  const menit = Number(f('HH')) * 60 + Number(f('mm')), tgl = f('yyyy-MM-dd');
+  const jd = tabel_('Jadwal').filter(function (j) { return j.MuridID === m.MuridID && j.Hari === hari; });
+  if (!jd.length) throw new Error('Tidak ada jadwal les hari ini.');
+  const j = jd.filter(function (x) { const a = String(x.Jam).split(/[:.]/), s = menit - (Number(a[0]) * 60 + Number(a[1])); return s >= -30 && s <= 90; })[0];
+  if (!j) throw new Error('Check-in dibuka 30 menit sebelum sampai 90 menit setelah jam les (' + jd.map(function (x) { return x.Jam; }).join(', ') + ').');
+  const l = tabel_('Lokasi').filter(function (x) { return x.LokasiID === j.LokasiID; })[0];
+  if (!l) throw new Error('Lokasi les belum diatur guru.');
+  if (akur > 80) throw new Error('Akurasi GPS kurang baik (' + Math.round(akur) + ' m). Coba lagi di tempat terbuka atau hubungi guru.');
+  const r = function (d) { return d * Math.PI / 180; }, a = Math.pow(Math.sin(r(Number(l.Latitude) - lat) / 2), 2) + Math.cos(r(lat)) * Math.cos(r(Number(l.Latitude))) * Math.pow(Math.sin(r(Number(l.Longitude) - lng) / 2), 2);
+  const jarak = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)), radius = Number(l.RadiusMeter) || 100;
+  if (jarak > radius) throw new Error('Anda di luar radius les (' + Math.round(jarak) + ' m dari lokasi, maksimal ' + radius + ' m).');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ada = baca_('Absensi').v.filter(function (x) { return x[1] === m.MuridID && x[2] === tgl; })[0];
+    if (ada) throw new Error('Absensi hari ini sudah tercatat: ' + ada[3] + '.');
+    const id = Utilities.getUuid().slice(0, 8);
+    tulis_('Absensi', 'AbsenID', id, { AbsenID: id, MuridID: m.MuridID, Tanggal: tgl, Status: 'Hadir', JamCheckIn: f('HH:mm'), Latitude: lat, Longitude: lng, Jarak: Math.round(jarak), Akurasi: Math.round(akur), DiubahOleh: 'Check-in' });
+    return { jarak: Math.round(jarak) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+let DB_ = null;
+function db_() {
+  if (DB_) return DB_;
+  const id = PROPS.getProperty('SPREADSHEET_ID');
+  if (!id) throw new Error('Database belum disiapkan. Jalankan fungsi setup di Apps Script.');
+  DB_ = SpreadsheetApp.openById(id);
+  return DB_;
+}
+
+// Link sosmed disimpan di sheet Pengaturan (kunci sosmed_*), hanya guru yang boleh mengubah.
+function sosmed_(u, p) {
+  if (u.Peran !== 'guru') throw new Error('Akses ditolak.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const out = {};
+    ['facebook', 'youtube', 'tiktok', 'instagram'].forEach(function (k) {
+      const v = String(p[k] || '').trim().slice(0, 300);
+      if (v && !/^https:\/\//.test(v)) throw new Error('Link ' + k + ' harus diawali https://');
+      out[k] = v;
+    });
+    Object.keys(out).forEach(function (k) { tulis_('Pengaturan', 'Kunci', 'sosmed_' + k, { Kunci: 'sosmed_' + k, Nilai: out[k] }); });
+    return out;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Satu permintaan untuk semua data yang boleh dilihat peran ini (disimpan di perangkat).
+function semua_(u) {
+  const bol = { murid: ['Video', 'Dokumen', 'Absensi', 'Catatan_Rapor', 'Konstanta'], ortu: ['Absensi', 'Catatan_Rapor', 'Tagihan'] };
+  const o = {};
+  (u.Peran === 'guru' ? Object.keys(ENT) : bol[u.Peran] || []).forEach(function (n) { o[n] = kelola_(u, 'list', { sheet: n }); });
+  return o;
+}
