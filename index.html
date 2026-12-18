@@ -44,6 +44,7 @@ form{max-width:340px;margin:12vh auto;display:grid;gap:12px;padding:16px;text-al
 <body>
 <div id="app"></div>
 <script src="config.js"></script>
+<script src="kelola.js"></script>
 <script>
 const MENU=[['beranda','Beranda','🏠','guru murid ortu'],['video','Video','▶️','guru murid',2],['dokumen','Dokumen','📄','guru murid',2],['tes','Tes','📝','guru murid',3],['absensi','Absensi','📍','guru murid ortu',4],['rapor','Rapor','📊','guru murid ortu',5],['murid','Murid','👥','guru',2],['jadwal','Jadwal','📅','guru',4],['konstanta','Konstanta','∑','guru murid'],['tagihan','Tagihan','🧾','guru ortu',6],['pengaturan','Pengaturan','⚙️','guru',6]];
 const K=[['Gravitasi (G)','6,674×10⁻¹¹ N·m²/kg²'],['Percepatan gravitasi (g)','9,81 m/s²'],['Coulomb (k)','8,99×10⁹ N·m²/C²'],['Cahaya (c)','3,00×10⁸ m/s'],['Planck (h)','6,626×10⁻³⁴ J·s'],['Muatan elektron (e)','1,602×10⁻¹⁹ C']];
@@ -87,6 +88,7 @@ function render(){
  const info=data.pengumuman[0];
  $.innerHTML=`<div class="bar">📢 ${esc(info?info.Judul:'Selamat datang di FisikaKU')}</div><header><b>FisikaKU</b><button id="out">Keluar</button></header><nav>${menu.map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}">${x[1]}</a>`).join('')}</nav><main>${isi}</main><footer>FisikaKU · Bimbel Fisika</footer>`;
  document.getElementById('out').onclick=keluar;
+ halaman(m[0],document.querySelector("main"));
  document.querySelector('nav .on').scrollIntoView({block:'nearest',inline:'nearest'});
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
