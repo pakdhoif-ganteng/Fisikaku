@@ -54,6 +54,10 @@ select,textarea{border:1px solid #ddd;border-radius:16px;padding:8px 14px;backgr
 form.fm{max-width:none;margin:0 0 16px;padding:16px;text-align:left;background:#fff;border-radius:16px;box-shadow:0 2px 8px #0001}
 form.fm input{width:100%}
 @media(min-width:900px){.dua{display:grid;grid-template-columns:minmax(300px,360px) 1fr;gap:24px;align-items:start}form.fm{position:sticky;top:12px;margin:0}}
+.sosmed{display:flex;gap:12px;justify-content:center;margin-top:12px}
+.sosmed a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffff26;color:#fff}
+.sosmed a:not([href]){opacity:.4}
+.sosmed svg{width:22px;height:22px;fill:currentColor}
 </style>
 </head>
 <body>
@@ -61,8 +65,15 @@ form.fm input{width:100%}
 <script src="config.js"></script>
 <script src="kelola.js"></script>
 <script>
-const MENU=[['beranda','Beranda','🏠','guru murid ortu'],['video','Video','▶️','guru murid',2],['dokumen','Dokumen','📄','guru murid',2],['tes','Tes','📝','guru murid',3],['absensi','Absensi','📍','guru murid ortu',4],['rapor','Rapor','📊','guru murid ortu',5],['murid','Murid','👥','guru',2],['jadwal','Jadwal','📅','guru',4],['lokasi','Lokasi','🗺️','guru',4],['konstanta','Konstanta','∑','guru murid'],['tagihan','Tagihan','🧾','guru ortu',6],['pengaturan','Pengaturan','⚙️','guru',6]];
+const MENU=[['beranda','Beranda','🏠','guru murid ortu'],['video','Video','▶️','guru murid',2],['dokumen','Dokumen','📄','guru murid',2],['tes','Tes','📝','guru murid',3],['absensi','Absensi','📍','guru murid ortu',4],['rapor','Rapor','📊','guru murid ortu',5],['murid','Murid','👥','guru',2],['jadwal','Jadwal','📅','guru',4],['konstanta','Konstanta','∑','guru murid'],['tagihan','Tagihan','🧾','guru ortu',6],['pengaturan','Pengaturan','⚙️','guru',6]];
 const K=[['Gravitasi (G)','6,674×10⁻¹¹ N·m²/kg²'],['Percepatan gravitasi (g)','9,81 m/s²'],['Coulomb (k)','8,99×10⁹ N·m²/C²'],['Cahaya (c)','3,00×10⁸ m/s'],['Planck (h)','6,626×10⁻³⁴ J·s'],['Muatan elektron (e)','1,602×10⁻¹⁹ C']];
+const IKON={
+ facebook:'<path d="M22 12a10 10 0 1 0-11.5 9.9v-7H7.9V12h2.6V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/>',
+ youtube:'<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/>',
+ tiktok:'<path d="M16.5 3c.3 2.3 1.6 3.7 3.9 3.9v2.9c-1.4.1-2.6-.3-3.8-1.1v5.7c0 3.6-2.6 5.6-5.5 5.6a5.5 5.5 0 0 1-.9-10.9v3a2.6 2.6 0 1 0 1.8 2.4V3h4.5z"/>',
+ instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2"/>'
+};
+const sosmed=()=>Object.keys(IKON).map(n=>`<a ${/^https:\/\//.test((data.sosmed||{})[n])?`href="${esc((data.sosmed||{})[n])}" target="_blank" rel="noopener"`:''} aria-label="${n}"><svg viewBox="0 0 24 24">${IKON[n]}</svg></a>`).join('');
 const $=document.getElementById('app'),S=sessionStorage;
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const baca=k=>{try{return JSON.parse(S.getItem(k))}catch(e){return null}};
@@ -101,7 +112,7 @@ function render(){
   isi='<h2>Konstanta Fisika</h2><div class="daftar">'+K.map(k=>`<p class="item">${k[0]}<br><b>${k[1]}</b></p>`).join('')+'</div>';
  }else isi=`<section class="hero"><h2>${m[2]} ${m[1]}</h2><p>Modul ini dibangun pada tahap ${m[4]}.</p></section>`;
  const info=data.pengumuman[0];
- $.innerHTML=`<div class="bar">📢 ${esc(info?info.Judul:'Selamat datang di FisikaKU')}</div><header><b>FisikaKU</b><button id="out">Keluar</button></header><nav>${menu.map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}">${x[1]}</a>`).join('')}</nav><main>${isi}</main><footer>FisikaKU · Bimbel Fisika</footer><div id="lainnya" class="ikon">${menu.map(x=>`<a href="#${x[0]}"><i>${x[2]}</i>${x[1]}</a>`).join('')}</div><div id="bawah">${menu.filter(x=>({guru:['beranda','murid','tes','tagihan'],murid:['beranda','video','tes','rapor'],ortu:['beranda','absensi','rapor','tagihan']})[data.peran].includes(x[0])).map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}"><div style="font-size:20px">${x[2]}</div>${x[1]}</a>`).join('')}<button id="lagi"><div style="font-size:20px">☰</div>Menu</button></div>`;
+ $.innerHTML=`<div class="bar">📢 ${esc(info?info.Judul:'Selamat datang di FisikaKU')}</div><header><b>FisikaKU</b><button id="out">Keluar</button></header><nav>${menu.map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}">${x[1]}</a>`).join('')}</nav><main>${isi}</main><footer>FisikaKU · Bimbel Fisika<div class="sosmed">${sosmed()}</div></footer><div id="lainnya" class="ikon">${menu.map(x=>`<a href="#${x[0]}"><i>${x[2]}</i>${x[1]}</a>`).join('')}</div><div id="bawah">${menu.filter(x=>({guru:['beranda','murid','tes','tagihan'],murid:['beranda','video','tes','rapor'],ortu:['beranda','absensi','rapor','tagihan']})[data.peran].includes(x[0])).map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}"><div style="font-size:20px">${x[2]}</div>${x[1]}</a>`).join('')}<button id="lagi"><div style="font-size:20px">☰</div>Menu</button></div>`;
  document.getElementById('lagi').onclick=()=>document.getElementById('lainnya').classList.toggle('buka');
  document.getElementById('out').onclick=keluar;
  halaman(m[0],document.querySelector("main"));
