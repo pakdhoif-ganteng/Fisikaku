@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4B2A8A">
 <title>FisikaKU</title>
 <link rel="manifest" href="manifest.json">
@@ -38,6 +38,15 @@ form{max-width:340px;margin:12vh auto;display:grid;gap:12px;padding:16px;text-al
  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 10px #0001;padding:4px 8px;z-index:2}
  footer{padding-bottom:90px}
  .kartu{padding:14px}
+}
+#bawah,#lainnya{display:none}
+@media(max-width:900px),(pointer:coarse){
+ nav{display:none}
+ #bawah{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff;box-shadow:0 -2px 12px #0002;padding-bottom:env(safe-area-inset-bottom)}
+ #bawah>*{flex:1;min-height:58px;padding:6px 0;background:none;color:#1C2150;border-radius:0;text-align:center;font-size:11px}
+ #bawah .on{color:#4B2A8A;font-weight:700;background:#f0eaff}
+ #lainnya.buka{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:fixed;left:0;right:0;bottom:60px;z-index:98;background:#fff;margin:0;padding:16px;max-height:65vh;overflow:auto;box-shadow:0 -6px 20px #0003}
+ footer{padding-bottom:100px}
 }
 </style>
 </head>
@@ -86,7 +95,8 @@ function render(){
   isi='<h2>Konstanta Fisika</h2>'+K.map(k=>`<p style="padding:12px 0;border-bottom:1px solid #eee">${k[0]}<br><b>${k[1]}</b></p>`).join('');
  }else isi=`<section class="hero"><h2>${m[2]} ${m[1]}</h2><p>Modul ini dibangun pada tahap ${m[4]}.</p></section>`;
  const info=data.pengumuman[0];
- $.innerHTML=`<div class="bar">📢 ${esc(info?info.Judul:'Selamat datang di FisikaKU')}</div><header><b>FisikaKU</b><button id="out">Keluar</button></header><nav>${menu.map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}">${x[1]}</a>`).join('')}</nav><main>${isi}</main><footer>FisikaKU · Bimbel Fisika</footer>`;
+ $.innerHTML=`<div class="bar">📢 ${esc(info?info.Judul:'Selamat datang di FisikaKU')}</div><header><b>FisikaKU</b><button id="out">Keluar</button></header><nav>${menu.map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}">${x[1]}</a>`).join('')}</nav><main>${isi}</main><footer>FisikaKU · Bimbel Fisika</footer><div id="lainnya" class="ikon">${menu.map(x=>`<a href="#${x[0]}"><i>${x[2]}</i>${x[1]}</a>`).join('')}</div><div id="bawah">${menu.filter(x=>({guru:['beranda','murid','tes','tagihan'],murid:['beranda','video','tes','rapor'],ortu:['beranda','absensi','rapor','tagihan']})[data.peran].includes(x[0])).map(x=>`<a href="#${x[0]}" class="${x===m?'on':''}"><div style="font-size:20px">${x[2]}</div>${x[1]}</a>`).join('')}<button id="lagi"><div style="font-size:20px">☰</div>Menu</button></div>`;
+ document.getElementById('lagi').onclick=()=>document.getElementById('lainnya').classList.toggle('buka');
  document.getElementById('out').onclick=keluar;
  halaman(m[0],document.querySelector("main"));
  document.querySelector('nav .on').scrollIntoView({block:'nearest',inline:'nearest'});
