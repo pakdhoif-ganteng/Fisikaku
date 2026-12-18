@@ -1,7 +1,19 @@
 const F={konstanta:['Konstanta',['Nama','Nilai','Satuan']],_tes:['Tes',['Judul','Bab','DurasiMenit','KKM','BatasPercobaan','Aktif']],soal:['Soal',['TesID','Teks','Opsi','Kunci','Bobot']],video:['Video',['Jenjang','Bab','Episode','Judul','URL']],dokumen:['Dokumen',['Bab','Jenis','Judul','FileID']],murid:['Murid',['Nama','Username','Sekolah','Kelas','Paket','WAMurid','WAOrtu','EmailOrtu']],jadwal:['Jadwal',['MuridID','Hari','Jam','LokasiID']],lokasi:['Lokasi',['Nama','Latitude','Longitude','RadiusMeter']],_peng:['Pengumuman',['Judul','Isi']],absensi:['Absensi',['MuridID','Tanggal','Status','Jurnal']],rapor:['Catatan_Rapor',['MuridID','Periode','Catatan']],tagihan:['Tagihan',['MuridID','Jenis','Periode','Jumlah','JatuhTempo','Status']]};
 const ID={Konstanta:'KonstantaID',Lokasi:'LokasiID',Tes:'TesID',Soal:'SoalID',Video:'VideoID',Dokumen:'DokumenID',Murid:'MuridID',Jadwal:'JadwalID',Pengumuman:'Tanggal',Absensi:'AbsenID',Catatan_Rapor:'CatatanID',Tagihan:'TagihanID'};
 const LABEL={LokasiID:'Lokasi les',RadiusMeter:'Radius (meter, bawaan 100)',TesID:'Tes',Teks:'Pertanyaan',Opsi:'Opsi (satu per baris)',DurasiMenit:'Durasi (menit)',BatasPercobaan:'Batas percobaan',URL:'Link YouTube',FileID:'Link Google Drive',MuridID:'Murid',Paket:'Paket (jumlah sesi)',JatuhTempo:'Jatuh tempo',Jumlah:'Jumlah (Rp)',Jenis:'Jenis (mis. Bulanan)'};
-let C={},pesan='';
+let C=(()=>{try{const c=JSON.parse(localStorage.getItem('db'));return c&&c.t===sessionStorage.getItem('token')?c:{}}catch(e){return{}}})(),pesan='',sinkAt=0,sinkP=null;
+const simpanC=()=>{try{localStorage.setItem('db',JSON.stringify(C))}catch(e){}};
+function sinkron(paksa){
+ if(sinkP)return sinkP;
+ if(!paksa&&Date.now()-sinkAt<15000)return Promise.resolve(false);
+ sinkAt=Date.now();
+ const t=sessionStorage.getItem('token');
+ return sinkP=panggil('semua').then(d=>{
+  if(C.t!==t)C={t};
+  const baru=Object.keys(d).some(s=>JSON.stringify(C[s])!==JSON.stringify(d[s]));
+  Object.assign(C,d);simpanC();return baru;
+ }).finally(()=>{sinkP=null});
+}
 addEventListener('hashchange',()=>pesan='');
 async function panggil(a,p){const r=await api(a,p);if(!r.ok){if(r.keluar)keluar();throw Error(r.pesan)}return r.data}
 async function halaman(id,el){
@@ -15,11 +27,6 @@ async function halaman(id,el){
  if(id==='rapor')perlu.push('Absensi');
  if(id==='soal')perlu.push('Tes');
  if(id==='jadwal')perlu.push('Lokasi');
- const muat=async()=>{
-  const h=await Promise.all(perlu.map(s=>panggil('list',{sheet:s})));
-  const baru=perlu.some((s,i)=>JSON.stringify(C[s])!==JSON.stringify(h[i]));
-  perlu.forEach((s,i)=>C[s]=h[i]);return baru;
- };
  const gambar=()=>{
   if(!el.isConnected)return;
   const murid=r=>(C.Murid||[]).find(m=>m.MuridID===r.MuridID);
@@ -61,7 +68,7 @@ async function halaman(id,el){
   const cek=el.querySelector('#cek');
   if(cek)cek.onclick=async()=>{
    const p=el.querySelector('#cekp');cek.disabled=true;p.textContent='Mencari lokasi…';
-   try{const g=(await posisi()).coords;const r=await panggil('checkin',{lat:g.latitude,lng:g.longitude,akurasi:g.accuracy});pesan='Check-in berhasil ('+r.jarak+' m dari lokasi).';await muat();gambar()}
+   try{const g=(await posisi()).coords;const r=await panggil('checkin',{lat:g.latitude,lng:g.longitude,akurasi:g.accuracy});pesan='Check-in berhasil ('+r.jarak+' m dari lokasi).';await sinkron(true);gambar()}
    catch(e){p.textContent=e.message;cek.disabled=false}
   };
   const f=el.querySelector('form');if(!f)return;
@@ -69,9 +76,19 @@ async function halaman(id,el){
   const gps=el.querySelector('#gps');
   if(gps)gps.onclick=async()=>{try{const g=(await posisi()).coords;f.Latitude.value=g.latitude.toFixed(6);f.Longitude.value=g.longitude.toFixed(6)}catch(e){f.querySelector('.err').textContent=e.message}};
   const kirim=async(a,p)=>{
-   f.querySelector('button').disabled=true;
-   try{const r=await panggil(a,{sheet,...p});pesan=r.akun?'Catat sekarang, PIN hanya tampil sekali:\n'+r.akun:r.info||'Tersimpan.';await muat();sheet==='Tes'?render():gambar()}
-   catch(e){f.querySelector('.err').textContent=e.message;f.querySelector('button').disabled=false}
+   const lama=C[sheet],b=f.querySelector('button:not([type])');
+   if(a==='hapus'){C[sheet]=lama.filter(r=>r[ID[sheet]]!==p.id);gambar()}
+   else{b.disabled=true;b.textContent='Menyimpan…'}
+   try{
+    const r=await panggil(a,{sheet,...p});
+    C[sheet]=r.rows;simpanC();
+    pesan=r.akun?'Catat sekarang, PIN hanya tampil sekali:\n'+r.akun:r.info||(a==='hapus'?'Terhapus.':'Tersimpan.');
+    sheet==='Tes'?render():gambar();
+   }catch(e){
+    C[sheet]=lama;
+    if(a==='hapus'){gambar();const x=el.querySelector('.err');if(x)x.textContent=e.message}
+    else{f.querySelector('.err').textContent=e.message;b.disabled=false;b.textContent='Simpan'}
+   }
   };
   f.onsubmit=e=>{e.preventDefault();kirim('simpan',{id:f.dataset.id,data:Object.fromEntries(new FormData(f))})};
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{
@@ -83,22 +100,27 @@ async function halaman(id,el){
  };
  const ada=perlu.every(s=>C[s]);
  if(ada)gambar();else el.innerHTML='<p>Memuat…</p>';
- try{if(await muat()||!ada)gambar()}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+ try{const baru=await sinkron(!ada);if((baru||!ada)&&el.isConnected&&!sibuk())gambar()}catch(e){if(!ada)el.innerHTML=`<p class="err">${esc(e.message)}</p>`}
 }
 let jam;
 async function ujian(el){
  clearInterval(jam);
+ let mulai=false;
  const gagal=e=>el.innerHTML=`<p class="err">${esc(e.message)}</p>`;
- el.innerHTML='<p>Memuat…</p>';
- try{
-  const d=await panggil('tes_daftar');
+ const tampil=d=>{
   el.innerHTML='<h2>Tes</h2>'+(d.map(t=>`<div style="padding:12px 0;border-bottom:1px solid #eee"><b>${esc(t.Judul)}</b><br><small>${t.DurasiMenit} menit · KKM ${esc(t.KKM)} · Nilai terbaik ${t.nilai??'-'}</small><br>${t.berjalan||t.sisa>0?`<button data-t="${esc(t.TesID)}">${t.berjalan?'Lanjutkan':'Kerjakan'}</button>`:''}</div>`).join('')||'<p>Belum ada tes.</p>');
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{
    if(!confirm('Mulai tes sekarang? Waktu langsung berjalan.'))return;
-   b.disabled=true;
-   try{kerjakan(el,await panggil('tes_mulai',{id:b.dataset.t}))}catch(e){gagal(e)}
+   mulai=true;b.disabled=true;b.textContent='Menyiapkan…';
+   try{kerjakan(el,await panggil('tes_mulai',{id:b.dataset.t}))}catch(e){mulai=false;gagal(e)}
   });
- }catch(e){gagal(e)}
+ };
+ if(C.td)tampil(C.td);else el.innerHTML='<p>Memuat…</p>';
+ try{
+  const d=await panggil('tes_daftar'),baru=JSON.stringify(d)!==JSON.stringify(C.td);
+  C.td=d;simpanC();
+  if(baru&&!mulai&&el.isConnected&&!sibuk())tampil(d);
+ }catch(e){if(!C.td)gagal(e)}
 }
 function kerjakan(el,d){
  const k='tes_'+d.hasil,akhir=Date.now()+d.sisaMs;
